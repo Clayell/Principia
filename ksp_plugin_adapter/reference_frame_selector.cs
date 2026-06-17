@@ -524,6 +524,7 @@ internal class
   private CelestialBody selected_celestial { get; set; }
   public Vessel target { get; set; }
   public bool target_frame_selected { get; private set; }
+  private UnityEngine.Vector2 scrollPosition { get; set; }
 
   protected override string Title =>
       L10N.CacheFormat("#Principia_ReferenceFrameSelector_Title",
@@ -562,21 +563,27 @@ internal class
         ScheduleShrink();
       }
 
-      using (new UnityEngine.GUILayout.HorizontalScope()) {
-        // Left-hand side: tree view of celestials.
-        using (new UnityEngine.GUILayout.VerticalScope(
-                   GUILayoutWidth(tree_width_))) {
-          RenderSubtree(celestial : Planetarium.fetch.Sun, depth : 0);
-        }
+     using (UnityEngine.GUILayout.ScrollViewScope scroll = new UnityEngine.GUILayout.ScrollViewScope(scrollPosition, GUILayoutHeight(UnityEngine.Screen.height / 2)))
+     {
+      using (new UnityEngine.GUILayout.HorizontalScope())
+      {
+       scrollPosition = scroll.scrollPosition;
+       // Left-hand side: tree view of celestials.
+       using (new UnityEngine.GUILayout.VerticalScope(GUILayoutWidth(8)))
+       {
+        RenderSubtree(celestial: Planetarium.fetch.Sun, depth: 0);
+       }
 
-        // Right-hand side: toggles for reference frame type selection.  The
-        // width of 0 will be adjusted when the shrink happens, but it is
-        // necessary to ensure proper vertical alignment of the two
-        // `VerticalScope`s (don't ask).
-        using (new UnityEngine.GUILayout.VerticalScope(GUILayoutWidth(0))) {
-          RenderSubtreeToggleGrid(Planetarium.fetch.Sun);
-        }
+       // Right-hand side: toggles for reference frame type selection.  The
+       // width of 0 will be adjusted when the shrink happens, but it is
+       // necessary to ensure proper vertical alignment of the two
+       // `VerticalScope`s (don't ask).
+       using (new UnityEngine.GUILayout.VerticalScope(GUILayoutWidth(0)))
+       {
+        RenderSubtreeToggleGrid(Planetarium.fetch.Sun);
+       }
       }
+     }
     }
     UnityEngine.GUI.DragWindow();
   }
